@@ -1,0 +1,20 @@
+meta {
+  name: 04_Get Product Detail
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{BASE_URL}}/api/products/1
+  body: none
+  auth: none
+}
+
+tests {
+  test("Product detail returns FEFO batches and movements", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(1);
+    expect(res.getBody().batches).to.be.an("array");
+    expect(res.getBody().recentMovements).to.be.an("array");
+  });
+}

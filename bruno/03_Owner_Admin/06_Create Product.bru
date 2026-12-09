@@ -1,0 +1,40 @@
+meta {
+  name: 06_Create Product
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}/api/products
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+body:json {
+  {
+    "name": "Матча зелена",
+    "category": "COFFEE",
+    "unit": "KG",
+    "supplierId": {{CREATED_SUPPLIER_ID}},
+    "defaultShelfLifeDays": 180,
+    "packageSize": 0.5,
+    "initialDailyConsumption": 0.1
+  }
+}
+
+script:post-response {
+  if (res.status === 201 && res.body && res.body.id) {
+    bru.setEnvVar("CREATED_PRODUCT_ID", String(res.body.id));
+  }
+}
+
+tests {
+  test("Product created and ID saved", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().id).to.be.a("number");
+  });
+}

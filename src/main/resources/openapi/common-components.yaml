@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Common Components
+  version: 1.0.0
+components:
+  schemas:
+    UserRole:
+      type: string
+      enum:
+        - Employee
+        - Owner
+    Unit:
+      type: string
+      enum:
+        - KG
+        - L
+        - PCS
+    Category:
+      type: string
+      enum:
+        - DAIRY
+        - COFFEE
+        - BAKERY
+        - SYRUPS
+        - PACKAGING
+        - GROCERY
+    MovementType:
+      type: string
+      enum:
+        - RECEIVED
+        - USED
+        - SPOILED
+    StockStatus:
+      type: string
+      enum:
+        - OK
+        - LOW
+        - EXPIRING
+        - CRITICAL
+        - EXPIRED
+    RetryInfo:
+      type: object
+      required:
+        - retryAfterSeconds
+      properties:
+        retryAfterSeconds:
+          type: integer
+          format: int64
+          minimum: 1
+    ApiError:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        retry:
+          $ref: '#/components/schemas/RetryInfo'
+
+  responses:
+    BadRequest:
+      description: Malformed JSON or incorrect request shape
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: Unauthorized or missing session
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Forbidden or CSRF rejected
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Resource state conflict
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Gone:
+      description: Recovery link unusable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ValidationFailed:
+      description: Input failed validation
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    RateLimited:
+      description: Rate limited
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InternalServerError:
+      description: Unexpected service failure
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'

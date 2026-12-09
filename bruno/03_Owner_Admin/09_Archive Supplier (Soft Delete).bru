@@ -1,0 +1,21 @@
+meta {
+  name: 09_Archive Supplier (Soft Delete)
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{BASE_URL}}/api/suppliers/{{CREATED_SUPPLIER_ID}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+tests {
+  test("Supplier soft-deleted with 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

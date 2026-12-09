@@ -1,0 +1,270 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Auth API
+  version: 1.0.0
+paths:
+  /api/auth/csrf:
+    get:
+      tags:
+        - auth
+      operationId: acquireCsrfToken
+      summary: Acquire a CSRF token
+      responses:
+        '200':
+          description: CSRF token acquired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfTokenRs'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/auth/login:
+    post:
+      tags:
+        - auth
+      operationId: signIn
+      summary: Sign in with username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRq'
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfoRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '429':
+          $ref: 'common-components.yaml#/components/responses/RateLimited'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/auth/me:
+    get:
+      tags:
+        - auth
+      operationId: getCurrentSession
+      summary: Discover the current session
+      responses:
+        '200':
+          description: Valid current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfoRs'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/auth/logout:
+    post:
+      tags:
+        - auth
+      operationId: signOut
+      summary: End the current session
+      responses:
+        '204':
+          description: Session revoked
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/auth/recovery/requests:
+    post:
+      tags:
+        - auth
+      operationId: requestPasswordRecovery
+      summary: Request or resend a recovery link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryRq'
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryAcceptedRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '429':
+          $ref: 'common-components.yaml#/components/responses/RateLimited'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/auth/recovery/verify:
+    post:
+      tags:
+        - auth
+      operationId: verifyRecoveryLink
+      summary: Verify a recovery link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryVerifyRq'
+      responses:
+        '200':
+          description: Token currently usable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryVerifyRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '410':
+          $ref: 'common-components.yaml#/components/responses/Gone'
+        '429':
+          $ref: 'common-components.yaml#/components/responses/RateLimited'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/auth/recovery/reset:
+    post:
+      tags:
+        - auth
+      operationId: resetPassword
+      summary: Set a replacement password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRq'
+      responses:
+        '204':
+          description: Password changed and sessions revoked
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '410':
+          $ref: 'common-components.yaml#/components/responses/Gone'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '429':
+          $ref: 'common-components.yaml#/components/responses/RateLimited'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    CsrfTokenRs:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          minLength: 1
+    AuthenticatedAccount:
+      type: object
+      required:
+        - username
+        - role
+      properties:
+        username:
+          type: string
+          minLength: 1
+        role:
+          $ref: 'common-components.yaml#/components/schemas/UserRole'
+    SessionInfoRs:
+      type: object
+      required:
+        - account
+        - expiresAt
+      properties:
+        account:
+          $ref: '#/components/schemas/AuthenticatedAccount'
+        expiresAt:
+          type: string
+          format: date-time
+    LoginRq:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          pattern: '.*\S.*'
+        password:
+          type: string
+          minLength: 1
+    RecoveryRq:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          pattern: '.*\S.*'
+          maxLength: 254
+    RecoveryAcceptedRs:
+      type: object
+      required:
+        - retryAfterSeconds
+      properties:
+        retryAfterSeconds:
+          type: integer
+          format: int64
+          minimum: 60
+    RecoveryVerifyRq:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          pattern: '.*\S.*'
+    RecoveryVerifyRs:
+      type: object
+      required:
+        - accountHint
+      properties:
+        accountHint:
+          type: string
+          minLength: 1
+    PasswordResetRq:
+      type: object
+      required:
+        - token
+        - password
+        - passwordConfirmation
+      properties:
+        token:
+          type: string
+          pattern: '.*\S.*'
+        password:
+          type: string
+          minLength: 1
+        passwordConfirmation:
+          type: string
+          minLength: 1

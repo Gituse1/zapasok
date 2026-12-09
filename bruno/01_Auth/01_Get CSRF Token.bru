@@ -1,0 +1,24 @@
+meta {
+  name: 01_Get CSRF Token
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{BASE_URL}}/api/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.status === 200 && res.body && res.body.token) {
+    bru.setEnvVar("CSRF_TOKEN", res.body.token);
+  }
+}
+
+tests {
+  test("Status is 200 and CSRF token returned", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().token).to.be.a("string").and.not.empty;
+  });
+}

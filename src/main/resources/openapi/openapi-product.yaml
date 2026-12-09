@@ -1,0 +1,333 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Products API
+  version: 1.0.0
+paths:
+  /api/products:
+    get:
+      tags:
+        - products
+      operationId: listProducts
+      summary: List all active products on stock
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: 'common-components.yaml#/components/schemas/Category'
+      responses:
+        '200':
+          description: Product stock list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListRs'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+    post:
+      tags:
+        - products
+      operationId: createProduct
+      summary: Create a new product (Owner only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertProductRq'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSummaryRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    get:
+      tags:
+        - products
+      operationId: getProduct
+      summary: Get product details, FEFO batches and recent movements
+      responses:
+        '200':
+          description: Product details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetailRs'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: 'common-components.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+    put:
+      tags:
+        - products
+      operationId: updateProduct
+      summary: Update product parameters (Owner only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertProductRq'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSummaryRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: 'common-components.yaml#/components/responses/NotFound'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - products
+      operationId: archiveProduct
+      summary: Soft-delete product (Owner only)
+      responses:
+        '204':
+          description: Product archived
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: 'common-components.yaml#/components/responses/NotFound'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    UpsertProductRq:
+      type: object
+      required:
+        - name
+        - category
+        - unit
+        - supplierId
+        - packageSize
+        - initialDailyConsumption
+      properties:
+        name:
+          type: string
+          pattern: '.*\S.*'
+          maxLength: 120
+        category:
+          $ref: 'common-components.yaml#/components/schemas/Category'
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        supplierId:
+          type: integer
+          format: int64
+          minimum: 1
+        defaultShelfLifeDays:
+          type: integer
+          minimum: 1
+        packageSize:
+          type: number
+          minimum: 0.001
+        initialDailyConsumption:
+          type: number
+          minimum: 0
+    ProductSummaryRs:
+      type: object
+      required:
+        - id
+        - name
+        - category
+        - unit
+        - supplierId
+        - supplierName
+        - packageSize
+        - currentStock
+        - dailyConsumption
+        - daysRemaining
+        - status
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        category:
+          $ref: 'common-components.yaml#/components/schemas/Category'
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        supplierId:
+          type: integer
+          format: int64
+        supplierName:
+          type: string
+        defaultShelfLifeDays:
+          type: integer
+        packageSize:
+          type: number
+        currentStock:
+          type: number
+        dailyConsumption:
+          type: number
+        daysRemaining:
+          type: number
+        nearestExpiryDate:
+          type: string
+          format: date
+        status:
+          $ref: 'common-components.yaml#/components/schemas/StockStatus'
+    ProductListRs:
+      type: object
+      required:
+        - totalCount
+        - attentionCount
+        - items
+      properties:
+        totalCount:
+          type: integer
+        attentionCount:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummaryRs'
+    ProductSupplierInfo:
+      type: object
+      required:
+        - id
+        - name
+        - deliveryDays
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        deliveryDays:
+          type: integer
+    BatchItemRs:
+      type: object
+      required:
+        - id
+        - receivedDate
+        - remainingQuantity
+        - initialQuantity
+        - status
+      properties:
+        id:
+          type: integer
+          format: int64
+        receivedDate:
+          type: string
+          format: date
+        expiryDate:
+          type: string
+          format: date
+        remainingQuantity:
+          type: number
+        initialQuantity:
+          type: number
+        status:
+          $ref: 'common-components.yaml#/components/schemas/StockStatus'
+    StockMovementItemRs:
+      type: object
+      required:
+        - id
+        - type
+        - quantity
+        - createdAt
+        - performedBy
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          $ref: 'common-components.yaml#/components/schemas/MovementType'
+        quantity:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        performedBy:
+          type: string
+    ProductDetailRs:
+      type: object
+      required:
+        - id
+        - name
+        - category
+        - unit
+        - packageSize
+        - supplier
+        - currentStock
+        - dailyConsumption
+        - daysRemaining
+        - status
+        - batches
+        - recentMovements
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        category:
+          $ref: 'common-components.yaml#/components/schemas/Category'
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        defaultShelfLifeDays:
+          type: integer
+        packageSize:
+          type: number
+        supplier:
+          $ref: '#/components/schemas/ProductSupplierInfo'
+        currentStock:
+          type: number
+        dailyConsumption:
+          type: number
+        daysRemaining:
+          type: number
+        status:
+          $ref: 'common-components.yaml#/components/schemas/StockStatus'
+        batches:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchItemRs'
+        recentMovements:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovementItemRs'

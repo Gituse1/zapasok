@@ -1,0 +1,9 @@
+{
+  "name": "Матча церемоніальна",
+  "category": "GROCERY",
+  "unit": "KG",
+  "supplierId": 1,
+  "defaultShelfLifeDays": 180,
+  "packageSize": 0.2,
+  "initialDailyConsumption": 0.05
+}

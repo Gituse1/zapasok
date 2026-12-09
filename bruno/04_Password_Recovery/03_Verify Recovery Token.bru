@@ -1,0 +1,27 @@
+meta {
+  name: 03_Verify Recovery Token
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}/api/auth/recovery/verify
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+body:json {
+  {
+    "token": "{{RECOVERY_TOKEN}}"
+  }
+}
+
+tests {
+  test("Valid token returns masked accountHint (or 410 if placeholder)", function () {
+    expect([200, 410]).to.include(res.getStatus());
+  });
+}

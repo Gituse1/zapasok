@@ -1,0 +1,19 @@
+meta {
+  name: 02_List Products
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/products
+  body: none
+  auth: none
+}
+
+tests {
+  test("Product list returns active items", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().items).to.be.an("array");
+    expect(res.getBody().totalCount).to.be.at.least(10);
+  });
+}

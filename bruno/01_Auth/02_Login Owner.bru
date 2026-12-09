@@ -1,0 +1,30 @@
+meta {
+  name: 02_Login Owner
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}/api/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+body:json {
+  {
+    "username": "olena",
+    "password": "owner12345"
+  }
+}
+
+tests {
+  test("Login succeeds as Owner", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().account.username).to.equal("olena");
+    expect(res.getBody().account.role).to.equal("Owner");
+  });
+}

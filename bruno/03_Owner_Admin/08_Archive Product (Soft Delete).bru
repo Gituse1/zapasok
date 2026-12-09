@@ -1,0 +1,21 @@
+meta {
+  name: 08_Archive Product (Soft Delete)
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{BASE_URL}}/api/products/{{CREATED_PRODUCT_ID}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+tests {
+  test("Product soft-deleted with 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

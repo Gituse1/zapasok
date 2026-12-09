@@ -1,0 +1,221 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Today API
+  version: 1.0.0
+paths:
+  /api/today:
+    get:
+      tags:
+        - today
+      operationId: getToday
+      summary: Get daily inventory dashboard and alerts
+      responses:
+        '200':
+          description: Today dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayRs'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    TodaySummary:
+      type: object
+      required:
+        - expiringTodayCount
+        - useFirstCount
+        - lowStockCount
+        - totalProductsCount
+      properties:
+        expiringTodayCount:
+          type: integer
+        useFirstCount:
+          type: integer
+        lowStockCount:
+          type: integer
+        totalProductsCount:
+          type: integer
+    ExpiringBatchAlert:
+      type: object
+      required:
+        - productId
+        - productName
+        - batchId
+        - remainingQuantity
+        - unit
+        - receivedDate
+        - expiryDate
+        - daysOverdue
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        batchId:
+          type: integer
+          format: int64
+        remainingQuantity:
+          type: number
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        receivedDate:
+          type: string
+          format: date
+        expiryDate:
+          type: string
+          format: date
+        daysOverdue:
+          type: integer
+    UseFirstAlert:
+      type: object
+      required:
+        - productId
+        - productName
+        - batchId
+        - atRiskQuantity
+        - batchRemainingQuantity
+        - unit
+        - expiryDate
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        batchId:
+          type: integer
+          format: int64
+        atRiskQuantity:
+          type: number
+        batchRemainingQuantity:
+          type: number
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        expiryDate:
+          type: string
+          format: date
+    LowStockAlert:
+      type: object
+      required:
+        - productId
+        - productName
+        - daysRemaining
+        - recommendedOrderQuantity
+        - unit
+        - status
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        daysRemaining:
+          type: number
+        recommendedOrderQuantity:
+          type: number
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        status:
+          $ref: 'common-components.yaml#/components/schemas/StockStatus'
+    UrgentPurchaseNotice:
+      type: object
+      required:
+        - productId
+        - productName
+        - supplierDeliveryDays
+        - daysRemaining
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        supplierDeliveryDays:
+          type: integer
+        daysRemaining:
+          type: number
+    PurchaseBanner:
+      type: object
+      required:
+        - suppliersCount
+        - itemsCount
+      properties:
+        suppliersCount:
+          type: integer
+        itemsCount:
+          type: integer
+        urgentNotice:
+          $ref: '#/components/schemas/UrgentPurchaseNotice'
+    ConsumptionPoint:
+      type: object
+      required:
+        - date
+        - usedQuantity
+      properties:
+        date:
+          type: string
+          format: date
+        usedQuantity:
+          type: number
+    ConsumptionChart:
+      type: object
+      required:
+        - productId
+        - productName
+        - unit
+        - average7Days
+        - points
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        average7Days:
+          type: number
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsumptionPoint'
+    TodayRs:
+      type: object
+      required:
+        - updatedAt
+        - alertsCount
+        - summary
+        - expiringToday
+        - useFirst
+        - lowStock
+        - purchaseBanner
+        - consumptionChart
+      properties:
+        updatedAt:
+          type: string
+          format: date-time
+        alertsCount:
+          type: integer
+        summary:
+          $ref: '#/components/schemas/TodaySummary'
+        expiringToday:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpiringBatchAlert'
+        useFirst:
+          type: array
+          items:
+            $ref: '#/components/schemas/UseFirstAlert'
+        lowStock:
+          type: array
+          items:
+            $ref: '#/components/schemas/LowStockAlert'
+        purchaseBanner:
+          $ref: '#/components/schemas/PurchaseBanner'
+        consumptionChart:
+          $ref: '#/components/schemas/ConsumptionChart'

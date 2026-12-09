@@ -1,0 +1,18 @@
+meta {
+  name: 02_Export Purchase CSV
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{BASE_URL}}/api/purchase/csv
+  body: none
+  auth: none
+}
+
+tests {
+  test("Purchase CSV exported", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include("Постачальник");
+  });
+}

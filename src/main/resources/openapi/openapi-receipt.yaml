@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Receipts API
+  version: 1.0.0
+paths:
+  /api/receipts:
+    post:
+      tags:
+        - receipts
+      operationId: receiveStock
+      summary: Record new stock batch arrival
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReceiptRq'
+      responses:
+        '201':
+          description: Stock receipt recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: 'common-components.yaml#/components/responses/NotFound'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    CreateReceiptRq:
+      type: object
+      required:
+        - productId
+        - quantity
+        - receivedDate
+      properties:
+        productId:
+          type: integer
+          format: int64
+          minimum: 1
+        quantity:
+          type: number
+          minimum: 0.001
+        receivedDate:
+          type: string
+          format: date
+        expiryDate:
+          type: string
+          format: date
+    ReceiptRs:
+      type: object
+      required:
+        - batchId
+        - movementId
+        - productId
+        - newStock
+        - daysRemaining
+        - status
+      properties:
+        batchId:
+          type: integer
+          format: int64
+        movementId:
+          type: integer
+          format: int64
+        productId:
+          type: integer
+          format: int64
+        newStock:
+          type: number
+        daysRemaining:
+          type: number
+        status:
+          $ref: 'common-components.yaml#/components/schemas/StockStatus'

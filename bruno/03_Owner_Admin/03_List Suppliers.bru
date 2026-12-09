@@ -1,0 +1,19 @@
+meta {
+  name: 03_List Suppliers
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{BASE_URL}}/api/suppliers
+  body: none
+  auth: none
+}
+
+tests {
+  test("Suppliers list returned", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().items).to.be.an("array");
+    expect(res.getBody().items.length).to.be.at.least(4);
+  });
+}

@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Purchase API
+  version: 1.0.0
+paths:
+  /api/purchase:
+    get:
+      tags:
+        - purchase
+      operationId: getPurchasePlan
+      summary: Calculate recommended purchase list by supplier (Owner only)
+      responses:
+        '200':
+          description: Purchase plan calculated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchasePlanRs'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+  /api/purchase/csv:
+    get:
+      tags:
+        - purchase
+      operationId: exportPurchaseCsv
+      summary: Export recommended purchase list as UTF-8 CSV (Owner only)
+      responses:
+        '200':
+          description: UTF-8 CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    PurchaseItemRs:
+      type: object
+      required:
+        - productId
+        - productName
+        - quantity
+        - unit
+        - urgent
+      properties:
+        productId:
+          type: integer
+          format: int64
+        productName:
+          type: string
+        quantity:
+          type: number
+        unit:
+          $ref: 'common-components.yaml#/components/schemas/Unit'
+        urgent:
+          type: boolean
+    SupplierPurchaseCardRs:
+      type: object
+      required:
+        - supplierId
+        - supplierName
+        - phone
+        - deliveryDays
+        - items
+        - formattedMessage
+      properties:
+        supplierId:
+          type: integer
+          format: int64
+        supplierName:
+          type: string
+        phone:
+          type: string
+        deliveryDays:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseItemRs'
+        formattedMessage:
+          type: string
+    PurchasePlanRs:
+      type: object
+      required:
+        - generatedAt
+        - suppliersCount
+        - itemsCount
+        - suppliers
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        suppliersCount:
+          type: integer
+        itemsCount:
+          type: integer
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierPurchaseCardRs'

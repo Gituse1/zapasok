@@ -1,0 +1,9 @@
+{
+  "name": "Матча преміум",
+  "category": "GROCERY",
+  "unit": "KG",
+  "supplierId": 1,
+  "defaultShelfLifeDays": 200,
+  "packageSize": 0.3,
+  "dailyConsumption": 0.08
+}

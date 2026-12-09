@@ -1,0 +1,31 @@
+meta {
+  name: 05_Update Supplier
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{BASE_URL}}/api/suppliers/{{CREATED_SUPPLIER_ID}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+body:json {
+  {
+    "name": "Тестовий Постачальник Оновлений",
+    "phone": "+380 50 999 88 77",
+    "deliveryDays": 1,
+    "deliveryNote": "Доставка до 08:30"
+  }
+}
+
+tests {
+  test("Supplier updated", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().deliveryDays).to.equal(1);
+  });
+}

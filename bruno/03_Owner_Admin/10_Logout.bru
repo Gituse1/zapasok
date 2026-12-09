@@ -1,0 +1,21 @@
+meta {
+  name: 10_Logout
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{BASE_URL}}/api/auth/logout
+  body: none
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+tests {
+  test("Logged out with 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

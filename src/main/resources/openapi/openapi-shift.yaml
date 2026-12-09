@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: zapasOk Shift Close API
+  version: 1.0.0
+paths:
+  /api/shift-close:
+    post:
+      tags:
+        - shift
+      operationId: closeShift
+      summary: Close shift and deduct used/spoiled stock using FEFO
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftCloseRq'
+      responses:
+        '200':
+          description: Shift closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShiftCloseRs'
+        '400':
+          $ref: 'common-components.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common-components.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: 'common-components.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: 'common-components.yaml#/components/responses/NotFound'
+        '422':
+          $ref: 'common-components.yaml#/components/responses/ValidationFailed'
+        '500':
+          $ref: 'common-components.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    ShiftCloseItemRq:
+      type: object
+      required:
+        - productId
+        - usedQuantity
+        - spoiledQuantity
+      properties:
+        productId:
+          type: integer
+          format: int64
+          minimum: 1
+        usedQuantity:
+          type: number
+          minimum: 0
+        spoiledQuantity:
+          type: number
+          minimum: 0
+    ShiftCloseRq:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ShiftCloseItemRq'
+    ShiftCloseRs:
+      type: object
+      required:
+        - closedAt
+        - performedBy
+        - processedItemsCount
+        - spoiledItemsCount
+      properties:
+        closedAt:
+          type: string
+          format: date-time
+        performedBy:
+          type: string
+        processedItemsCount:
+          type: integer
+        spoiledItemsCount:
+          type: integer

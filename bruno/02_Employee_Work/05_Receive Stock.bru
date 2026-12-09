@@ -1,0 +1,32 @@
+meta {
+  name: 05_Receive Stock
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{BASE_URL}}/api/receipts
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+body:json {
+  {
+    "productId": 2,
+    "quantity": 5.0,
+    "receivedDate": "2026-12-09",
+    "expiryDate": "2027-06-09"
+  }
+}
+
+tests {
+  test("Receipt recorded and stock increased", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().productId).to.equal(2);
+    expect(res.getBody().newStock).to.be.greaterThan(5);
+  });
+}

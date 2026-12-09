@@ -1,0 +1,35 @@
+meta {
+  name: 06_Close Shift FEFO
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{BASE_URL}}/api/shift-close
+  body: json
+  auth: none
+}
+
+headers {
+  X-XSRF-TOKEN: {{CSRF_TOKEN}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "productId": 1,
+        "usedQuantity": 2.0,
+        "spoiledQuantity": 0.5
+      }
+    ]
+  }
+}
+
+tests {
+  test("Shift closed with FEFO deduction", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().processedItemsCount).to.equal(1);
+    expect(res.getBody().spoiledItemsCount).to.equal(1);
+  });
+}
