@@ -100,12 +100,12 @@ components:
           type: string
           format: date
     LowStockAlert:
+      x-class-extra-annotation: "@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)"
       type: object
       required:
         - productId
         - productName
         - daysRemaining
-        - recommendedOrderQuantity
         - unit
         - status
       properties:
@@ -117,6 +117,7 @@ components:
         daysRemaining:
           type: number
         recommendedOrderQuantity:
+          description: Only returned to owners.
           type: number
         unit:
           $ref: 'common-components.yaml#/components/schemas/Unit'
@@ -140,6 +141,7 @@ components:
         daysRemaining:
           type: number
     PurchaseBanner:
+      x-class-extra-annotation: "@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)"
       type: object
       required:
         - suppliersCount
@@ -179,23 +181,35 @@ components:
         unit:
           $ref: 'common-components.yaml#/components/schemas/Unit'
         average7Days:
+          description: Mean of the last seven points.
           type: number
         points:
+          description: Completed business dates immediately before businessDate, oldest first.
+          minItems: 14
+          maxItems: 14
           type: array
           items:
             $ref: '#/components/schemas/ConsumptionPoint'
     TodayRs:
+      x-class-extra-annotation: "@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)"
       type: object
       required:
+        - businessDate
+        - businessTimeZone
         - updatedAt
         - alertsCount
         - summary
         - expiringToday
         - useFirst
         - lowStock
-        - purchaseBanner
-        - consumptionChart
       properties:
+        businessDate:
+          type: string
+          format: date
+        businessTimeZone:
+          type: string
+          description: Inventory IANA time zone
+          example: Europe/Kyiv
         updatedAt:
           type: string
           format: date-time
@@ -215,7 +229,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LowStockAlert'
+        # Only returned to owners with a prepared purchase list.
         purchaseBanner:
           $ref: '#/components/schemas/PurchaseBanner'
+        # Omitted when the full series or average is unavailable.
         consumptionChart:
           $ref: '#/components/schemas/ConsumptionChart'

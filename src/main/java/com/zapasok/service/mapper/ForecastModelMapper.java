@@ -2,6 +2,7 @@ package com.zapasok.service.mapper;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import com.zapasok.domain.Batch;
@@ -67,6 +68,8 @@ public interface ForecastModelMapper {
 
 	TodayResponse toTodayResponse(
 			Instant updatedAt,
+			LocalDate businessDate,
+			String businessTimeZone,
 			int alertsCount,
 			TodaySummary summary,
 			List<ExpiringBatchAlert> expiringToday,

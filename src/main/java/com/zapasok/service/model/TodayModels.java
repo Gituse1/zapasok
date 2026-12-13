@@ -86,6 +86,8 @@ public final class TodayModels {
 
 	public record TodayResponse(
 			Instant updatedAt,
+			LocalDate businessDate,
+			String businessTimeZone,
 			int alertsCount,
 			TodaySummary summary,
 			List<ExpiringBatchAlert> expiringToday,
